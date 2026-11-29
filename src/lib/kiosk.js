@@ -11,69 +11,79 @@ export const LANGS = {
 // The "how it works" steps are a draft until the organization sends its own wording.
 export const TEXT = {
   he: {
-    tagline: 'מסירת כביסה',
     kbdNext: 'הבא', kbdDone: 'סיום', kbdSpace: 'רווח',
-    bagOf: (i, n) => `שקית ${i} מתוך ${n}`,
-    labelPut: 'הדביקו את המדבקה על השקית', receiptTitle: 'קבלה — לשמור!',
-    receiptCancel: 'לביטול: בטאבלט, לחצו "יש לי מספר מזהה"',
     back: 'חזרה',
+    // "how it works"
     infoTitle: 'ברוכים הבאים!',
-    infoIntro: 'עקבו אחרי השלבים הפשוטים האלה כדי למסור את הכביסה.',
+    infoIntro: 'להפקדת הכביסה, יש לבצע את השלבים הבאים:',
     infoSteps: [
-      ['הזינו את הפרטים שלכם', 'מלאו את שמכם, מספרי הטלפון ומספר השקיות שאתם משאירים.'],
-      ['אישור והדפסה', 'בדקו את הפרטים ולחצו "אישור והדפסה".'],
-      ['קחו את המדבקות והקבלה', 'תודפס מדבקה לכל שקית, וגם קבלה עם המספר המזהה האישי שלכם.'],
-      ['הדביקו מדבקה על כל שקית', 'ודאו שעל כל שקית מודבקת היטב המדבקה שלה.'],
-      ['השאירו את השקיות בארון', 'שימו את כל השקיות המדובקות בתוך הארון ושמרו את הקבלה.'],
+      ['מילוי פרטים', 'הזינו את שמכם, מספרי הטלפון ומספר שקיות הכביסה שאתם משאירים.'],
+      ['אישור והדפסה', 'בדקו שהפרטים נכונים ולחצו על "אישור והדפסה".'],
+      ['קבלת מדבקות וקבלה', 'תודפס מדבקה לכל שקית, וכן קבלה עם מספר הזיהוי שלכם.'],
+      ['הדבקת המדבקות', 'הדביקו מדבקה אחת על כל שקית וודאו שהיא מחוברת היטב.'],
+      ['הנחת השקיות בארון', 'הניחו את כל השקיות המסומנות בתוך הארון ושמרו את הקבלה.'],
     ],
     infoNoCallTitle: 'אין צורך להתקשר!',
-    infoNoCall: 'ברגע שהשארתם את השקיות המדובקות בארון, אנחנו כבר יודעים שהן שם!',
-    infoNoCallSub: 'אין צורך בשיחת טלפון או בהודעה.',
+    infoNoCall: 'לאחר שהנחתם את השקיות עם המדבקות בארון, אנחנו כבר מעודכנים!',
+    infoNoCallSub: 'אין צורך בשיחת טלפון או בשליחת הודעה.',
     infoTimesTitle: 'זמני איסוף והחזרה',
     infoTimes: [
-      'הכביסה נאספת כל יום בסביבות 6:30 בערב.',
-      'כביסה שנמסרה אחרי 6:30 בערב תיאסף למחרת.',
-      'הכביסה הנקייה חוזרת יומיים אחרי האיסוף.',
+      'הכביסה נאספת מדי יום בסביבות השעה 6:30 בערב.',
+      'כביסה שתופקד לאחר שעה זו תיאסף למחרת.',
+      'הכביסה הנקייה תוחזר כעבור יומיים ממועד האיסוף.',
     ],
-    infoKeepTitle: 'חשוב — שמרו את הקבלה!',
-    infoKeepQ: 'לא השארתם את השקיות, או שאתם לוקחים אותן בחזרה?',
-    infoKeep: 'לחצו "יש לי מספר מזהה", הקלידו את המספר המזהה ואת 4 הספרות האחרונות של הטלפון, ובטלו את המסירה.',
-    infoNoteLabel: 'לתשומת לבכם:', infoNote: 'איננו אחראים על פריטים שאבדו או שנשכחו.', infoThanks: 'תודה רבה!',
-    start: 'התחלת מסירת כביסה',
-    continue: 'המשך', haveId: 'יש לי מספר מזהה', haveIdSub: 'בדיקה או ביטול של מסירה',
+    infoKeepTitle: 'חשוב – שמרו את הקבלה!',
+    infoKeepQ: 'לא השארתם את השקיות או שאתם לוקחים אותן בחזרה?',
+    infoKeep: 'יש ללחוץ על "יש לי מספר זיהוי", להזין את מספר הזיהוי ואת 4 הספרות האחרונות של מספר הטלפון שלכם, ולבטל את ההפקדה.',
+    infoNoteLabel: 'לתשומת לבכם:', infoNote: 'איננו אחראים לפריטים שאבדו או נשכחו.', infoThanks: 'תודה רבה!',
+    start: 'התחלת הפקדת כביסה',
+    haveId: 'יש לי מספר זיהוי', haveIdSub: 'בדיקת מצב הכביסה או ביטול הפקדה',
+    // form and preview
     formTitle: 'הפרטים שלכם',
     first: 'שם פרטי', middle: 'שם אמצעי', optional: '(לא חובה)', last: 'שם משפחה',
     phoneHere: 'מספר טלפון כאן (באמריקה)', phoneIsrael: 'מספר טלפון בארץ ישראל',
     bags: 'כמה שקיות?', less: 'פחות', more: 'עוד', next: 'הצג את המדבקות שלי',
     previewTitle: 'בדקו את המדבקות',
-    previewText: (b) => (b === 1 ? 'תקבלו מדבקה אחת לשקית, וקבלה אחת בשבילכם עם המספר המזהה.' : `תקבלו ${b} מדבקות, אחת לכל שקית, וקבלה אחת בשבילכם עם המספר המזהה.`),
-    receipt: 'הקבלה שלכם', confirm: 'אישור והדפסה', edit: 'שינוי פרטים', sending: 'שולח…',
-    doneTitle: 'הושלם!', printing: 'המדבקות מודפסות עכשיו…',
-    stick: (b) => (b === 1 ? 'הדביקו את המדבקה על השקית ושמרו את הקבלה.' : 'הדביקו מדבקה אחת על כל שקית ושמרו את הקבלה.'),
-    yourId: 'המספר המזהה שלכם', name: 'שם', bagsCount: 'שקיות', bagsWord: 'שקיות', date: 'תאריך',
-    cancelNote: 'אם מסיבה כלשהי אתם לוקחים את השקיות בחזרה, היכנסו עם המספר המזהה ובטלו את המסירה.',
-    howLogin: 'בטאבלט הזה: בחרו שפה ואז "יש לי מספר מזהה".',
-    printAgain: 'הדפסה חוזרת', finish: 'סיום', resetIn: (s) => `המסך יחזור להתחלה בעוד ${s} שניות`,
-    lookupTitle: 'יש לי מספר מזהה',
-    idLabel: 'המספר המזהה (על הקבלה)', last4: '4 הספרות האחרונות של מספר הטלפון', find: 'המשך',
-    statusTitle: 'המסירה שלכם',
+    previewText: (b) => (b === 1 ? 'תקבלו מדבקה אחת לשקית, וקבלה אחת בשבילכם עם מספר הזיהוי.' : `תקבלו ${b} מדבקות, אחת לכל שקית, וקבלה אחת בשבילכם עם מספר הזיהוי.`),
+    confirm: 'אישור והדפסה', edit: 'שינוי פרטים', sending: 'שולח…',
+    bagOf: (i, n) => `שקית ${i} מתוך ${n}`,
+    bagsN: (n) => (n === 1 ? 'שקית אחת' : `${n} שקיות`),
+    // completed
+    doneTitle: 'כמעט סיימנו!', printing: 'המדבקות והקבלה שלכם מודפסות כעת…',
+    cardBag: 'מדבקה לשקית', cardBagNote: 'הדביקו על השקית', cardReceipt: 'הקבלה שלכם', cardReceiptNote: 'שמרו את הקבלה',
+    beforeLeave: 'לפני שאתם יוצאים:',
+    leaveSteps: ['הדביקו מדבקה אחת על כל שקית.', 'הניחו את כל השקיות המסומנות בתוך הארון.', 'שמרו את הקבלה עם מספר הזיהוי שלכם.'],
+    doneNoCall: 'ברגע שהשקיות המסומנות נמצאות בארון, אנחנו כבר מעודכנים!',
+    yourId: 'מספר הזיהוי שלכם',
+    doneWarnQ: 'לא משאירים את השקיות או לוקחים אותן בחזרה?',
+    doneWarn: 'חובה לבטל את ההפקדה. בחרו שפה במסך הראשי, לחצו על "יש לי מספר זיהוי" והזינו את מספר הזיהוי ואת 4 הספרות האחרונות של מספר הטלפון שלכם.',
+    printAgain: 'הדפסה חוזרת', finish: 'סיום', resetIn: (s) => `המסך יחזור אוטומטית למסך הראשי בעוד ${s} שניות.`,
+    // printed bag label and receipt
+    lbBag: 'שקית כביסה', lbId: 'מספר זיהוי', lbDropOff: 'תאריך הפקדה:', lbPickup: 'תאריך איסוף:', lbReturn: 'החזרה צפויה:',
+    lbKeepOn: 'אין להסיר את המדבקה',
+    rcTitle: 'אישור הפקדת כביסה', rcId: 'מספר הזיהוי שלכם', rcName: 'שם:', rcPhone: 'טלפון:', rcBags: 'מספר שקיות:',
+    rcHebDate: 'תאריך עברי:', rcReturn: 'מועד החזרה צפוי',
+    rcNoCall: 'לאחר שהנחתם את השקיות המסומנות בארון, אנחנו כבר מעודכנים!',
+    rcKeep: 'שמרו את הקבלה!', rcKeepQ: 'לא השארתם את השקיות או לקחתם אותן בחזרה?',
+    rcCancel: 'לחצו על "יש לי מספר זיהוי" במסך הראשי, הזינו את מספר הזיהוי ואת 4 הספרות האחרונות של מספר הטלפון שלכם, ובטלו את ההפקדה.',
+    rcContact: 'מספר הטלפון של כביסה',
+    // "I have an ID number"
+    lookupTitle: 'יש לי מספר זיהוי',
+    idLabel: 'מספר הזיהוי (על הקבלה)', last4: '4 הספרות האחרונות של מספר הטלפון', find: 'המשך',
+    statusTitle: 'ההפקדה שלכם',
     state_waiting: 'ממתין לאיסוף', state_picked_up: 'נאסף', state_cancelled: 'בוטל', state_returned: 'הוחזר',
     waitingNote: 'השקיות עוד לא נאספו. אם אתם לוקחים אותן בחזרה, בטלו כאן.',
     pickedNote: 'השקיות נאספו. לכל שינוי פנו בבקשה למשרד.',
-    cancelBtn: 'ביטול המסירה', confirmCancelTitle: 'לבטל את המסירה?', confirmCancelText: 'הנהג לא יבוא לקחת את השקיות האלה.',
-    yesCancel: 'כן, לבטל', noKeep: 'לא, להשאיר', cancelledMsg: 'המסירה בוטלה.',
+    cancelBtn: 'ביטול ההפקדה', confirmCancelTitle: 'לבטל את ההפקדה?', confirmCancelText: 'הנהג לא יבוא לקחת את השקיות האלה.',
+    yesCancel: 'כן, לבטל', noKeep: 'לא, להשאיר', cancelledMsg: 'ההפקדה בוטלה.',
     errFirst: 'נא להקליד שם פרטי.', errLast: 'נא להקליד שם משפחה.', errPhone: 'נא להקליד מספר טלפון תקין.',
     errBags: (max) => `מספר השקיות חייב להיות בין 1 ל־${max}.`,
-    errId: 'נא להקליד את המספר המזהה מהקבלה.', errLast4: 'נא להקליד 4 ספרות.',
-    notFound: 'לא מצאנו מסירה עם המספר והספרות האלה. בדקו ונסו שוב.',
+    errId: 'נא להקליד את מספר הזיהוי מהקבלה.', errLast4: 'נא להקליד 4 ספרות.',
+    notFound: 'לא מצאנו הפקדה עם המספר והספרות האלה. בדקו ונסו שוב.',
     errServer: 'משהו השתבש. נסו שוב, או פנו למשרד.', errOffline: 'אין חיבור לאינטרנט. נסו שוב בעוד רגע.',
   },
   en: {
-    tagline: 'Laundry drop-off',
     kbdNext: 'Next', kbdDone: 'Done', kbdSpace: 'space',
-    bagOf: (i, n) => `Bag ${i} of ${n}`,
-    labelPut: 'Put this label on your bag', receiptTitle: 'RECEIPT — KEEP THIS',
-    receiptCancel: 'To cancel: on the tablet, tap "I have an ID number"',
     back: 'Back',
     infoTitle: 'Welcome!',
     infoIntro: 'Follow these simple steps to drop off your laundry.',
@@ -98,20 +108,33 @@ export const TEXT = {
     infoKeep: 'Press "I have an ID number," enter your ID and the last 4 digits of your phone number, and cancel your drop-off.',
     infoNoteLabel: 'Please note:', infoNote: 'We are not responsible for any lost or left items.', infoThanks: 'Thank you!',
     start: 'Start Laundry Drop-Off',
-    continue: 'Continue', haveId: 'I have an ID number', haveIdSub: 'Check or cancel a drop-off',
+    haveId: 'I have an ID number', haveIdSub: 'Check or cancel a drop-off',
     formTitle: 'Your details',
     first: 'First name', middle: 'Middle name', optional: '(optional)', last: 'Last name',
     phoneHere: 'Phone number here (America)', phoneIsrael: 'Phone number in Israel',
     bags: 'How many bags?', less: 'Fewer', more: 'More', next: 'Show my labels',
     previewTitle: 'Check your labels',
     previewText: (b) => (b === 1 ? 'You will get 1 label for your bag, and 1 receipt for you with your ID number.' : `You will get ${b} labels, one for each bag, and 1 receipt for you with your ID number.`),
-    receipt: 'Your receipt', confirm: 'Confirm & print', edit: 'Change details', sending: 'Sending…',
-    doneTitle: 'Completed!', printing: 'Your labels are printing now…',
-    stick: (b) => (b === 1 ? 'Put the label on your bag and keep the receipt.' : 'Put one label on each bag and keep the receipt.'),
-    yourId: 'Your ID number', name: 'Name', bagsCount: 'Bags', bagsWord: 'bags', date: 'Date',
-    cancelNote: 'If for some reason you are taking your bags back, make sure to log in with your ID number and cancel.',
-    howLogin: 'On this tablet: choose your language, then "I have an ID number".',
-    printAgain: 'Print again', finish: 'Finish', resetIn: (s) => `This screen starts over in ${s} seconds`,
+    confirm: 'Confirm & print', edit: 'Change details', sending: 'Sending…',
+    bagOf: (i, n) => `Bag ${i} of ${n}`,
+    bagsN: (n) => (n === 1 ? '1 bag' : `${n} bags`),
+    doneTitle: "You're almost done!", printing: 'Your labels and receipt are printing…',
+    cardBag: 'Bag label', cardBagNote: 'Attach to your bag', cardReceipt: 'Your receipt', cardReceiptNote: 'Keep for your records',
+    beforeLeave: 'Before you leave:',
+    leaveSteps: ['Attach one printed label to each bag.', 'Place all your labeled bags inside the closet.', 'Keep your receipt with your ID number.'],
+    doneNoCall: 'Once your labeled bags are in the closet, we already know!',
+    yourId: 'Your ID number',
+    doneWarnQ: 'Not leaving your bags or taking them back?',
+    doneWarn: 'You must cancel your drop-off. Select your language, press "I have an ID number," and enter your ID and the last 4 digits of your phone number to cancel.',
+    printAgain: 'Print again', finish: 'Finish', resetIn: (s) => `This screen will automatically reset in ${s} seconds.`,
+    lbBag: 'LAUNDRY BAG', lbId: 'LAUNDRY ID', lbDropOff: 'Drop-off:', lbPickup: 'Pickup:', lbReturn: 'Expected return:',
+    lbKeepOn: 'DO NOT REMOVE THIS LABEL',
+    rcTitle: 'YOUR RECEIPT', rcId: 'YOUR ID NUMBER', rcName: 'Name:', rcPhone: 'Phone:', rcBags: 'Total bags:',
+    rcHebDate: 'Hebrew date:', rcReturn: 'EXPECTED RETURN',
+    rcNoCall: 'Once your labeled bags are in the closet, we already know!',
+    rcKeep: 'KEEP THIS RECEIPT', rcKeepQ: 'Not leaving your bags or taking them back?',
+    rcCancel: 'Select "I have an ID number" on the tablet. Enter your ID and the last 4 digits of your phone number to cancel your drop-off.',
+    rcContact: 'KVISA CONTACT NUMBER',
     lookupTitle: 'I have an ID number',
     idLabel: 'Your ID number (on your receipt)', last4: 'Last 4 digits of your phone number', find: 'Continue',
     statusTitle: 'Your drop-off',
@@ -127,11 +150,7 @@ export const TEXT = {
     errServer: 'Something went wrong. Please try again, or ask the office.', errOffline: 'No internet connection. Please try again in a moment.',
   },
   yi: {
-    tagline: 'אפגעבן וועש',
     kbdNext: 'ווייטער', kbdDone: 'פארטיג', kbdSpace: 'שפאציע',
-    bagOf: (i, n) => `זאק ${i} פון ${n}`,
-    labelPut: 'קלעפט דעם לעיבל אויף אייער זאק', receiptTitle: 'קבלה — האלט עס אן!',
-    receiptCancel: 'אפצושטעלן: אויפן טאבלעט, דרוקט "איך האב אן ID נומער"',
     back: 'צוריק',
     infoTitle: 'ברוכים הבאים!',
     infoIntro: 'פאלגט די פשוטע טריט אפצוגעבן אייער וועש.',
@@ -156,20 +175,33 @@ export const TEXT = {
     infoKeep: 'דרוקט "איך האב אן ID נומער", שרייבט אריין דעם ID נומער און די לעצטע 4 ציפערן פון אייער טעלעפאן, און שטעלט אפ.',
     infoNoteLabel: 'באמערקונג:', infoNote: 'מיר זענען נישט פאראנטווארטליך פאר פארלוירענע אדער איבערגעלאזטע זאכן.', infoThanks: 'א הארציגן דאנק!',
     start: 'אנהייבן אפגעבן וועש',
-    continue: 'ווייטער', haveId: 'איך האב אן ID נומער', haveIdSub: 'נאכקוקן אדער אפשטעלן',
+    haveId: 'איך האב אן ID נומער', haveIdSub: 'נאכקוקן אדער אפשטעלן',
     formTitle: 'אייערע פרטים',
     first: 'ערשטע נאמען', middle: 'מיטלסטע נאמען', optional: '(נישט נייטיג)', last: 'פאמיליע נאמען',
     phoneHere: 'טעלעפאן נומער דא (אין אמעריקע)', phoneIsrael: 'טעלעפאן נומער אין ארץ ישראל',
     bags: 'וויפיל זעק?', less: 'ווייניגער', more: 'מער', next: 'ווייזט מיינע לעיבלס',
     previewTitle: 'קוקט איבער אייערע לעיבלס',
     previewText: (b) => (b === 1 ? 'איר וועט באקומען 1 לעיבל פאר אייער זאק, און 1 קבלה פאר אייך מיט אייער ID נומער.' : `איר וועט באקומען ${b} לעיבלס, איינס פאר יעדן זאק, און 1 קבלה פאר אייך מיט אייער ID נומער.`),
-    receipt: 'אייער קבלה', confirm: 'באשטעטיגן און דרוקן', edit: 'טוישן פרטים', sending: 'שיקט…',
-    doneTitle: 'פארטיג!', printing: 'די לעיבלס ווערן יעצט געדרוקט…',
-    stick: (b) => (b === 1 ? 'קלעפט דעם לעיבל אויף אייער זאק און האלט אן די קבלה.' : 'קלעפט איין לעיבל אויף יעדן זאק און האלט אן די קבלה.'),
-    yourId: 'אייער ID נומער', name: 'נאמען', bagsCount: 'זעק', bagsWord: 'זעק', date: 'דאטום',
-    cancelNote: 'אויב איר נעמט צוריק אייערע זעק צוליב סיי וועלכע סיבה, געדענקט אריינצוגיין מיט אייער ID נומער און עס אפשטעלן.',
-    howLogin: 'אויף דעם טאבלעט: קלייבט אייער שפראך, און דערנאך "איך האב אן ID נומער".',
-    printAgain: 'דרוקט נאכאמאל', finish: 'ענדיגן', resetIn: (s) => `דער סקרין הייבט זיך אן פון אנפאנג אין ${s} סעקונדעס`,
+    confirm: 'באשטעטיגן און דרוקן', edit: 'טוישן פרטים', sending: 'שיקט…',
+    bagOf: (i, n) => `זאק ${i} פון ${n}`,
+    bagsN: (n) => (n === 1 ? '1 זאק' : `${n} זעק`),
+    doneTitle: 'כמעט פארטיג!', printing: 'די לעיבלס און די קבלה ווערן יעצט געדרוקט…',
+    cardBag: 'לעיבל פארן זאק', cardBagNote: 'קלעפט אויפן זאק', cardReceipt: 'אייער קבלה', cardReceiptNote: 'האלט עס אן',
+    beforeLeave: 'איידער איר גייט אוועק:',
+    leaveSteps: ['קלעפט איין לעיבל אויף יעדן זאק.', 'לייגט אריין אלע זעק מיט די לעיבלס אין שאנק.', 'האלט אן די קבלה מיט אייער ID נומער.'],
+    doneNoCall: 'ווען די זעק מיט די לעיבלס זענען אין שאנק, ווייסן מיר שוין!',
+    yourId: 'אייער ID נומער',
+    doneWarnQ: 'לאזט איר נישט איבער די זעק, אדער איר נעמט זיי צוריק?',
+    doneWarn: 'איר מוזט עס אפשטעלן. קלייבט אויס א שפראך, דרוקט "איך האב אן ID נומער", און שרייבט אריין דעם ID נומער און די לעצטע 4 ציפערן פון אייער טעלעפאן.',
+    printAgain: 'דרוקט נאכאמאל', finish: 'ענדיגן', resetIn: (s) => `דער סקרין הייבט זיך אן פון אנפאנג אין ${s} סעקונדעס.`,
+    lbBag: 'וועש זאק', lbId: 'ID נומער', lbDropOff: 'איבערגעלאזט:', lbPickup: 'אפגענומען:', lbReturn: 'קומט צוריק:',
+    lbKeepOn: 'נישט אראפנעמען דעם לעיבל',
+    rcTitle: 'אייער קבלה', rcId: 'אייער ID נומער', rcName: 'נאמען:', rcPhone: 'טעלעפאן:', rcBags: 'וויפיל זעק:',
+    rcHebDate: 'אידישע דאטום:', rcReturn: 'ווען עס קומט צוריק',
+    rcNoCall: 'ווען די זעק מיט די לעיבלס זענען אין שאנק, ווייסן מיר שוין!',
+    rcKeep: 'האלט אן די קבלה!', rcKeepQ: 'לאזט איר נישט איבער די זעק, אדער איר נעמט זיי צוריק?',
+    rcCancel: 'דרוקט "איך האב אן ID נומער" אויפן טאבלעט, שרייבט אריין דעם ID נומער און די לעצטע 4 ציפערן פון אייער טעלעפאן, און שטעלט אפ.',
+    rcContact: 'כביסה טעלעפאן נומער',
     lookupTitle: 'איך האב אן ID נומער',
     idLabel: 'אייער ID נומער (אויף די קבלה)', last4: 'די לעצטע 4 ציפערן פון אייער טעלעפאן נומער', find: 'ווייטער',
     statusTitle: 'אייער אפגעבונג',
@@ -188,8 +220,8 @@ export const TEXT = {
 
 // Label sizes offered in Settings. css = the @page size of a bag label; receipt = the (longer) receipt.
 export const LABEL_SIZES = {
-  '4x6': { label: '4 × 6 in (shipping label printers: Rollo, Zebra, Munbyn…)', css: '4in 6in', receipt: '4in 7.5in' },
-  '62mm': { label: '62 × 100 mm (Brother QL)', css: '62mm 100mm', receipt: '62mm 125mm' },
+  '4x6': { label: '4 × 6 in (shipping label printers: Rollo, Zebra, Munbyn…)', css: '4in 6in', receipt: '4in 9.5in' },
+  '62mm': { label: '62 × 100 mm (Brother QL)', css: '62mm 100mm', receipt: '62mm 147mm' },
   '2.25x1.25': { label: '2.25 × 1.25 in (Dymo small)', css: '2.25in 1.25in', receipt: '2.25in 1.25in' },
   letter: { label: 'Full page (regular printer)', css: 'letter', receipt: 'letter' },
 };
@@ -215,10 +247,38 @@ export function hebrewDate(date, timeZone = 'America/New_York') {
   return `${gematria(Number(parts.day))} ${parts.month} ${gematria(Number(parts.year))}`;
 }
 
-// The ordinary date written in the person's language.
-export function localDate(date, lang, timeZone = 'America/New_York') {
-  const locale = { he: 'he-IL', yi: 'yi', en: 'en-US' }[lang] || 'en-US';
-  return new Intl.DateTimeFormat(locale, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric', timeZone }).format(new Date(date));
+// The drop-off day, the pickup day (that evening when dropped off before 6:30 PM, otherwise the next day) and
+// the expected return (2 days after pickup), as 'YYYY-MM-DD' in the organization's time zone.
+export const PICKUP_CUTOFF_MIN = 18 * 60 + 30;
+export function dropOffDays(date, timeZone = 'America/New_York') {
+  const p = Object.fromEntries(new Intl.DateTimeFormat('en-US', { timeZone, year: 'numeric', month: '2-digit', day: '2-digit',
+    hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).formatToParts(new Date(date)).map((x) => [x.type, x.value]));
+  const day0 = Date.UTC(Number(p.year), Number(p.month) - 1, Number(p.day));
+  const pick = day0 + (Number(p.hour) * 60 + Number(p.minute) >= PICKUP_CUTOFF_MIN ? 864e5 : 0);
+  const iso = (ms) => new Date(ms).toISOString().slice(0, 10);
+  return { dropOff: iso(day0), pickup: iso(pick), ret: iso(pick + 2 * 864e5) };
+}
+
+const YI_DAYS = ['זונטאג', 'מאנטאג', 'דינסטאג', 'מיטוואך', 'דאנערשטאג', 'פרייטאג', 'שבת'];
+const YI_MONTHS = ['יאנואר', 'פעברואר', 'מערץ', 'אפריל', 'מיי', 'יוני', 'יולי', 'אויגוסט', 'סעפטעמבער', 'אקטאבער', 'נאוועמבער', 'דעצעמבער'];
+
+// A day ('YYYY-MM-DD') written in the person's language.
+// short: "Sun, Nov 29" / "יום א׳, 29/11"   long: "Tuesday, Dec 1" / "יום ג׳, 1 בדצמבר"   day: "Nov 29" / "29 בנובמבר"
+export function dayText(iso, lang, style = 'short') {
+  const d = new Date(`${iso}T12:00:00Z`);
+  const dd = d.getUTCDate();
+  const mm = d.getUTCMonth();
+  const f = (loc, o) => new Intl.DateTimeFormat(loc, { timeZone: 'UTC', ...o }).format(d);
+  if (lang === 'yi') {
+    const wd = YI_DAYS[d.getUTCDay()];
+    return style === 'short' ? `${wd}, ${dd}/${mm + 1}` : style === 'long' ? `${wd}, ${dd} ${YI_MONTHS[mm]}` : `${dd} ${YI_MONTHS[mm]}`;
+  }
+  if (lang === 'he') {
+    return style === 'short' ? `${f('he-IL', { weekday: 'short' })}, ${dd}/${mm + 1}`
+      : style === 'long' ? f('he-IL', { weekday: 'short', day: 'numeric', month: 'long' }) : f('he-IL', { day: 'numeric', month: 'long' });
+  }
+  return style === 'short' ? f('en-US', { weekday: 'short', month: 'short', day: 'numeric' })
+    : style === 'long' ? f('en-US', { weekday: 'long', month: 'short', day: 'numeric' }) : f('en-US', { month: 'short', day: 'numeric' });
 }
 
 export const phoneDigits = (p) => String(p ?? '').replace(/\D/g, '');

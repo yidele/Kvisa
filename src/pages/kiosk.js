@@ -5,14 +5,14 @@
 import { sb, rpc, state, settings } from '../lib/api.js';
 import { html, raw, setHtml, $, on } from '../lib/dom.js';
 import { orderNo, fmtDate, friendlyError } from '../lib/format.js';
-import { TEXT, LANGS, LABEL_SIZES, checkDropOff, checkLookup, labelPages, hebrewDate, localDate } from '../lib/kiosk.js';
+import { TEXT, LANGS, LABEL_SIZES, checkDropOff, checkLookup, labelPages, hebrewDate, dropOffDays, dayText } from '../lib/kiosk.js';
 import { APP_NAME } from '../config.js';
-import { LOGO_WHITE, LOGO_FULL_WHITE } from '../lib/app.js';
+import { LOGO, LOGO_WHITE, LOGO_FULL_WHITE } from '../lib/app.js';
 import { attachKeyboard } from '../components/kioskKeyboard.js';
 
 // Seconds without a touch before a screen goes back to the welcome screen.
 const IDLE = { info: 60, form: 120, preview: 120, lookup: 90, status: 90 };
-const DONE_SECONDS = 60;      // the completed screen counts down visibly, then starts over
+const DONE_SECONDS = 90;      // the completed screen counts down visibly, then starts over
 
 const newKey = () => (crypto.randomUUID ? crypto.randomUUID()
   : '10000000-1000-4000-8000-100000000000'.replace(/[018]/g, (c) => (c ^ (crypto.getRandomValues(new Uint8Array(1))[0] & (15 >> (c / 4)))).toString(16)));
@@ -32,6 +32,9 @@ const svg = (cls, body) => raw(`<svg class="kiosk-ic-line ${cls}" viewBox="0 0 2
 const ICON_NOCALL = svg('', '<path d="M10.68 13.31a16 16 0 0 0 3.41 2.6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7 2 2 0 0 1 1.72 2v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.42 19.42 0 0 1-3.33-2.67m-2.67-3.34a19.79 19.79 0 0 1-3.07-8.63A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91"/><path d="M22 2 2 22"/>');
 const ICON_CLOCK = svg('', '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>');
 const ICON_ALERT = svg('', '<circle cx="12" cy="12" r="9"/><path d="M12 7.5v5.5M12 16.5h.01"/>');
+const ICON_TAG = svg('', '<path d="M12.6 2.6A2 2 0 0 0 11.2 2H4a2 2 0 0 0-2 2v7.2a2 2 0 0 0 .6 1.4l8.7 8.7a2.4 2.4 0 0 0 3.4 0l6.6-6.6a2.4 2.4 0 0 0 0-3.4z"/><circle cx="7.5" cy="7.5" r="1.5"/>');
+const ICON_RECEIPT = svg('', '<path d="M5 2v20l2-1.2 2 1.2 2-1.2 2 1.2 2-1.2 2 1.2 2-1.2V2l-2 1.2L15 2l-2 1.2L11 2 9 3.2 7 2Z"/><path d="M15.5 8h-7M15.5 12h-7M12.5 16h-4"/>');
+const ICON_PRINT = svg('', '<path d="M6 9V2h12v7M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><path d="M6 14h12v8H6z"/>');
 const ICON_ID = raw('<svg class="kiosk-ic sm" viewBox="0 0 48 48" aria-hidden="true"><rect x="6" y="11" width="36" height="26" rx="4"/><path d="M13 20h10M13 27h16M33 20h2"/></svg>');
 
 // Leaving the screen (5 taps on the logo) asks for the signed-in account's password, then closes the app.
@@ -77,14 +80,14 @@ export function render(container) {
   const inv = (k) => (errors[k] ? raw(`aria-invalid="true" aria-describedby="err-${k}"`) : '');
   const bannerBox = () => (banner ? html`<div class="notice notice-error" role="alert">${banner}</div>` : '');
   const when = (v) => fmtDate(v, s.time_zone);
-  const fullName = () => [form.first, form.middle, form.last].map((x) => x.trim()).filter(Boolean).join(' ');
 
-  const miniBag = (no, p) => html`<div class="k-mini">
-    <span class="k-mini-put" dir="auto">${t().labelPut}</span><span class="k-mini-no">${no}</span>
-    <span class="k-mini-foot">${t().bagOf(p.index, p.of)}</span></div>`;
-  const miniReceipt = (id, name, bags) => html`<div class="k-mini receipt">
-    <span class="k-mini-tag">${t().receipt}</span><span class="k-mini-no">ID ${id}</span>
-    <span class="k-mini-name" dir="auto">${name}</span><span class="k-mini-foot">${bags} ${t().bagsWord}</span></div>`;
+  // the two little cards on the preview and completed screens: one for the bag labels, one for the receipt
+  const card = (cls, title, icon, no, foot, note) => html`<div class="kiosk-pcard ${cls}">
+    <div class="kiosk-pcard-box"><span class="kiosk-pcard-title">${title}</span>${icon}<span class="kiosk-pcard-no" dir="ltr">${no}</span>
+      <span class="kiosk-pcard-foot">${foot}</span></div><span class="kiosk-pcard-note">${note}</span></div>`;
+  const cards = (no, bags) => html`<div class="kiosk-pcards">
+    ${card('bag', t().cardBag, ICON_TAG, no === null ? 'K-····' : orderNo(no), t().bagOf(1, bags), t().cardBagNote)}
+    ${card('receipt', t().cardReceipt, ICON_RECEIPT, no === null ? '····' : `ID ${no}`, t().bagsN(bags), t().cardReceiptNote)}</div>`;
 
   const screens = {
     welcome: () => html`${BUBBLES_HTML}<div class="kiosk-welcome">
@@ -107,7 +110,7 @@ export function render(container) {
         <button type="button" class="btn btn-primary btn-lg btn-block kiosk-submit" data-go="form">${t().start} <span aria-hidden="true">${dir() === 'rtl' ? '←' : '→'}</span></button>
         <button type="button" class="kiosk-idlink" data-go="lookup">${ICON_ID}<span><strong>${t().haveId}</strong><small>${t().haveIdSub}</small></span></button>
       </div>
-      <p class="kiosk-note">${t().infoNoteLabel} ${t().infoNote} <strong>${t().infoThanks}</strong></p>
+      <p class="kiosk-note">${t().infoNoteLabel} ${t().infoNote}<strong>${t().infoThanks}</strong></p>
     </section></div>`,
 
     form: () => html`${head('info')}<div class="kiosk-body"><form class="kiosk-card" data-form="dropoff" novalidate autocomplete="off">
@@ -140,10 +143,7 @@ export function render(container) {
       <h1>${t().previewTitle}</h1>
       ${bannerBox()}
       <p class="kiosk-sub">${t().previewText(form.bags)}</p>
-      <div class="kiosk-minis" dir="ltr">
-        ${labelPages(form.bags).map((p) => miniBag('K-····', p))}
-        ${miniReceipt('····', fullName(), form.bags)}
-      </div>
+      ${cards(null, form.bags)}
       <div class="kiosk-actions">
         <button type="button" class="btn btn-lg" data-go="form">${t().edit}</button>
         <button type="button" class="btn btn-lg btn-primary" data-k="confirm" ${busy ? raw('disabled') : ''}>${busy ? t().sending : t().confirm}</button>
@@ -153,24 +153,16 @@ export function render(container) {
       <div class="kiosk-check" aria-hidden="true">✓</div>
       <h1>${t().doneTitle}</h1>
       <p class="kiosk-printing"><span class="spinner"></span>${t().printing}</p>
-      <p class="kiosk-sub">${t().stick(result.bags)}</p>
-      <div class="kiosk-minis" dir="ltr">
-        ${labelPages(result.bags).map((p) => miniBag(orderNo(result.order_no), p))}
-        ${miniReceipt(result.order_no, result.name, result.bags)}
-      </div>
-      <p class="kiosk-sub">${t().yourId}</p>
-      <div class="kiosk-orderno" dir="ltr">${result.order_no}</div>
-      <dl class="kiosk-info">
-        <div><dt>${t().name}</dt><dd dir="auto">${result.name}</dd></div>
-        <div><dt>${t().bagsCount}</dt><dd>${result.bags}</dd></div>
-        <div><dt>${t().phoneHere}</dt><dd dir="ltr">${result.phone}</dd></div>
-        ${result.israel_phone ? html`<div><dt>${t().phoneIsrael}</dt><dd dir="ltr">${result.israel_phone}</dd></div>` : ''}
-        <div><dt>${t().date}</dt><dd>${when(result.created_at)}</dd></div>
-      </dl>
-      <div class="kiosk-warn"><strong>${t().cancelNote}</strong><span>${t().howLogin}</span></div>
+      ${cards(result.order_no, result.bags)}
+      <div class="kiosk-leave"><strong>${t().beforeLeave}</strong>
+        <ol class="kiosk-how">${t().leaveSteps.map((x, i) => html`<li><span class="kiosk-how-no" aria-hidden="true">${i + 1}</span><span>${x}</span></li>`)}</ol></div>
+      <div class="kiosk-nocall"><strong>${ICON_NOCALL}${t().infoNoCallTitle}</strong><p>${t().doneNoCall}</p><p class="kiosk-nocall-sub">${t().infoNoCallSub}</p></div>
+      <div class="kiosk-idbox"><span>${t().yourId}</span><div class="kiosk-orderno" dir="ltr">${result.order_no}</div>
+        <small><bdi>${result.name}</bdi> · ${t().bagsN(result.bags)} · ${dayText(dropOffDays(result.created_at, s.time_zone).dropOff, lang, 'day')}</small></div>
+      <div class="kiosk-keep"><strong>${ICON_ALERT}${t().doneWarnQ}</strong><p>${t().doneWarn}</p></div>
       <div class="kiosk-actions">
-        <button type="button" class="btn btn-lg" data-k="print">${t().printAgain}</button>
-        <button type="button" class="btn btn-lg btn-primary" data-go="welcome">${t().finish}</button>
+        <button type="button" class="btn btn-lg" data-k="print">${ICON_PRINT}${t().printAgain}</button>
+        <button type="button" class="btn btn-lg btn-primary" data-go="welcome">${t().finish} ✓</button>
       </div>
       <p class="muted kiosk-countdown">${t().resetIn(doneLeft)}</p>
     </section></div>`,
@@ -189,7 +181,7 @@ export function render(container) {
       <h1>${t().statusTitle}</h1>
       ${bannerBox()}
       <div class="kiosk-found">
-        <div class="kiosk-found-head"><span dir="ltr">ID ${found.order_no}</span><span>${found.bags} ${t().bagsWord} · ${when(found.created_at)}</span></div>
+        <div class="kiosk-found-head"><span dir="ltr">ID ${found.order_no}</span><span>${t().bagsN(found.bags)} · ${when(found.created_at)}</span></div>
         <p class="kiosk-state ${found.state}">${t()['state_' + found.state]}</p>
         ${found.state === 'waiting' ? html`<p class="kiosk-sub">${t().waitingNote}</p>` : ''}
         ${found.state === 'picked_up' ? html`<p class="kiosk-sub">${t().pickedNote}</p>` : ''}
@@ -246,32 +238,42 @@ export function render(container) {
     draw();
   }
 
-  // One label per bag, then one receipt for the person. Bag labels carry only the order number and what to do,
-  // in English, plus Hebrew or Yiddish after a slash when that was the screen language. The receipt is in the
-  // person's language, with the Hebrew date for Hebrew and Yiddish.
+  // One label per bag, then one receipt for the person, all in the person's language. A bag label has the ID
+  // in big with his name in small, the drop-off, pickup and expected return days, and Kvisa's number (never
+  // his own). The receipt has his ID, name and phone, the expected return, how to cancel, and Kvisa's number.
   function renderLabels() {
     const r = result;
     const tl = TEXT[lang];
-    // English, then (for Hebrew / Yiddish) a slash and the same words on their own line, so the two never mix
-    const also = (en, other) => (lang === 'en' ? en : html`<span class="k-l1">${en} /</span><span class="k-l1" dir="rtl" lang="${lang}">${other}</span>`);
-    setHtml(printArea, html`${labelPages(r.bags).map((p) => html`<div class="k-label bag" data-size="${labelSize}">
-      <div class="k-label-put">${also(TEXT.en.labelPut, tl.labelPut)}</div>
-      <div class="k-label-no">${orderNo(r.order_no)}</div>
-      <div><div class="k-label-foot">${also(TEXT.en.bagOf(p.index, p.of), tl.bagOf(p.index, p.of))}</div>
-        ${s.org_phone ? html`<div class="k-label-call" dir="ltr">${org} · ${s.org_phone}</div>` : ''}</div>
+    const d = dropOffDays(r.created_at, s.time_zone);
+    const day = (iso) => dayText(iso, lang, 'short');
+    const row = (k, v) => html`<div class="k-row"><span>${k}</span><b>${v}</b></div>`;
+    const top = (sub) => html`<div class="k-top"><img class="k-logo" src="${LOGO}" alt="${org}"><div class="k-sub">${sub}</div></div>`;
+    const phone = s.org_phone ? html`<div class="k-phone" dir="ltr">${s.org_phone}</div>` : '';
+    setHtml(printArea, html`${labelPages(r.bags).map((p) => html`<div class="k-label bag" data-size="${labelSize}" dir="${LANGS[lang].dir}" lang="${lang}">
+      ${top(tl.lbBag)}
+      <div class="k-mid"><div class="k-cap">${tl.lbId}</div><div class="k-label-no" dir="ltr">${orderNo(r.order_no)}</div>
+        <div class="k-name" dir="auto">${r.name}</div></div>
+      <div class="k-box k-bagof">${tl.bagOf(p.index, p.of)}</div>
+      <div class="k-rows">${row(tl.lbDropOff, day(d.dropOff))}${row(tl.lbPickup, day(d.pickup))}${row(tl.lbReturn, day(d.ret))}</div>
+      <div class="k-foot"><div class="k-strong">${tl.lbKeepOn}</div>${phone}</div>
     </div>`)}<div class="k-label receipt" data-size="${labelSize}" dir="${LANGS[lang].dir}" lang="${lang}">
-      <div class="k-label-title">${tl.receiptTitle}</div>
-      <div class="k-label-no" dir="ltr">ID ${r.order_no}</div>
-      <div class="k-label-name" dir="auto">${r.name}</div>
-      <div class="k-label-phone" dir="ltr">${r.phone}</div>
-      <div class="k-label-line">${r.bags} ${tl.bagsWord}</div>
-      <div class="k-label-line">${localDate(r.created_at, lang, s.time_zone)}</div>
-      ${lang === 'en' ? '' : html`<div class="k-label-line">${hebrewDate(r.created_at, s.time_zone)}</div>`}
-      <div class="k-label-cancel">${tl.receiptCancel}</div>
+      ${top(tl.rcTitle)}
+      <div class="k-mid"><div class="k-cap">${tl.rcId}</div><div class="k-label-no" dir="ltr">${r.order_no}</div></div>
+      <div class="k-rows">${row(tl.rcName, html`<bdi>${r.name}</bdi>`)}${row(tl.rcPhone, html`<span dir="ltr">${r.phone}</span>`)}
+        ${row(tl.rcBags, r.bags)}${row(tl.lbDropOff, day(d.dropOff))}${lang === 'en' ? '' : row(tl.rcHebDate, hebrewDate(r.created_at, s.time_zone))}</div>
+      <div class="k-box k-return"><div class="k-cap">${tl.rcReturn}</div><div class="k-big">${dayText(d.ret, lang, 'long')}</div></div>
+      <div class="k-box k-nocall">${ICON_NOCALL}<div class="k-big">${tl.infoNoCallTitle}</div><div class="k-small">${tl.rcNoCall}</div></div>
+      <div class="k-keep"><div class="k-strong">${tl.rcKeep}</div><div class="k-keepq">${tl.rcKeepQ}</div><div class="k-small">${tl.rcCancel}</div></div>
+      <div class="k-foot"><div class="k-cap">${tl.rcContact}</div>${phone}<div class="k-strong">${tl.infoThanks}</div></div>
     </div>`);
   }
 
-  function printLabels() { setTimeout(() => window.print(), 150); }
+  // print once the logo on the labels has loaded
+  async function printLabels() {
+    await Promise.all([...printArea.querySelectorAll('img')].map((img) => (img.complete ? null
+      : new Promise((done) => { img.onload = done; img.onerror = done; setTimeout(done, 3000); }))));
+    setTimeout(() => window.print(), 150);
+  }
 
   function failed(e) {
     const msg = friendlyError(e.raw || e);

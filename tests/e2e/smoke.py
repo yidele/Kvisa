@@ -291,31 +291,38 @@ def run_all():
         tab.click('.kiosk-submit'); tab.wait_for_selector('.kiosk-labels')
         pt = tab.inner_text('.kiosk-labels')
         check('4 preview shows one label per bag plus a receipt, before anything is sent',
-              len(tab.query_selector_all('.k-mini')) == 4 and len(tab.query_selector_all('.k-mini.receipt')) == 1 and 'Bag 3 of 3' in pt
+              len(tab.query_selector_all('.kiosk-pcard')) == 2 and len(tab.query_selector_all('.kiosk-pcard.receipt')) == 1 and 'Bag 1 of 3' in pt and '3 bags' in pt
               and 'Confirm & print' in pt and not rpcs('kiosk_submit') and tab.evaluate('window.__prints') == 0, pt)
         tab.screenshot(path=str(SHOTS / 'tablet-4-preview.png'))
         tab.click('[data-go=form]'); tab.wait_for_selector('form[data-form=dropoff]')
         check('4 Change details goes back with everything kept', tab.input_value('input[name=first]') == 'Moshe' and tab.inner_text('.kiosk-bags').strip() == '3')
         tab.click('.kiosk-submit'); tab.wait_for_selector('.kiosk-labels')
-        tab.click('[data-k=confirm]'); tab.wait_for_selector('.kiosk-summary'); tab.wait_for_timeout(300)
+        tab.click('[data-k=confirm]'); tab.wait_for_selector('.kiosk-summary'); tab.wait_for_function('() => window.__prints >= 1', timeout=5000); tab.wait_for_timeout(300)
         a = rpcs('kiosk_submit')[-1]['args'] if rpcs('kiosk_submit') else {}
         check('5 Confirm sends the details once', len(rpcs('kiosk_submit')) == 1 and a.get('p_first') == 'Moshe' and a.get('p_last') == 'Levi'
               and a.get('p_phone') == '718-555-0101' and a.get('p_israel_phone') == '12' and a.get('p_bags') == 3 and len(a.get('p_request_key', '')) == 36, a)
         check('5 bag labels show the organization phone, not the client phone', '845-885-8472' in tab.inner_text('#kiosk-print .k-label.bag')
               and '718-555-0101' not in tab.inner_text('#kiosk-print .k-label.bag'))
+        bag1 = tab.inner_text('#kiosk-print .k-label.bag'); rc = tab.inner_text('#kiosk-print .receipt')
+        check('5 a bag label has the ID big, his name small, how many bags, drop-off / pickup / expected return, and "do not remove"',
+              'K-1015' in bag1 and 'Moshe <b>Levi</b>' in bag1 and 'BAG 1 OF 3' in bag1.upper() and 'Drop-off:' in bag1 and 'Pickup:' in bag1
+              and 'Expected return:' in bag1 and 'DO NOT REMOVE THIS LABEL' in bag1, bag1)
+        check('5 the receipt has his ID, name, his phone, bags, drop-off, expected return, how to cancel, and the Kvisa number',
+              all(x in rc for x in ['YOUR RECEIPT', '1015', 'Moshe <b>Levi</b>', '718-555-0101', 'Total bags:', 'Drop-off:', 'EXPECTED RETURN',
+                                    'NO NEED TO CALL!', 'I have an ID number', 'KVISA CONTACT NUMBER', '845-885-8472']), rc)
         check('5 prints one label per bag plus the receipt', tab.evaluate('window.__prints') == 1 and len(tab.query_selector_all('#kiosk-print .k-label')) == 4
-              and len(tab.query_selector_all('#kiosk-print .k-label.receipt')) == 1 and 'ID 1015' in tab.inner_text('#kiosk-print .receipt'))
-        check('5 the completed page shows the printed labels with the real ID', len(tab.query_selector_all('.kiosk-summary .k-mini')) == 4
-              and 'K-1015' in tab.inner_text('.kiosk-summary .kiosk-minis') and 'ID 1015' in tab.inner_text('.kiosk-summary .k-mini.receipt'))
+              and len(tab.query_selector_all('#kiosk-print .k-label.receipt')) == 1 and '1015' in tab.inner_text('#kiosk-print .receipt .k-label-no'))
+        check('5 the completed page shows the printed labels with the real ID', len(tab.query_selector_all('.kiosk-summary .kiosk-pcard')) == 2
+              and 'K-1015' in tab.inner_text('.kiosk-summary .kiosk-pcard.bag') and 'ID 1015' in tab.inner_text('.kiosk-summary .kiosk-pcard.receipt'))
         st = tab.inner_text('.kiosk-summary')
         check('5 completed page shows the ID, details and how to cancel', all(x in st for x in
-              ['Completed!', '1015', 'Moshe <b>Levi</b>', '718-555-0101', '052-123-4567', 'taking your bags back', 'I have an ID number']), st)
+              ["You're almost done!", 'Before you leave:', 'NO NEED TO CALL!', '1015', 'Moshe <b>Levi</b>', '3 bags', 'taking them back', 'I have an ID number', 'automatically reset in']), st)
         check('5 completed page fits the tablet', no_overflow() and not terr, terr[:3])
         tab.screenshot(path=str(SHOTS / 'tablet-5-completed.png'), full_page=True)
         tab.emulate_media(media='print')
         tab.pdf(path=str(SHOTS / 'tablet-labels.pdf'), prefer_css_page_size=True, print_background=True)
         tab.emulate_media(media='screen')
-        tab.click('[data-k=print]'); tab.wait_for_timeout(300)
+        tab.click('[data-k=print]'); tab.wait_for_function('() => window.__prints >= 2', timeout=5000)
         check('Print again reprints', tab.evaluate('window.__prints') == 2)
         tab.click('[data-go=welcome]'); tab.wait_for_selector('.kiosk-welcome')
         check('Finish returns to the welcome screen with nothing left over', tab.inner_text('#kiosk-print').strip() == '')
