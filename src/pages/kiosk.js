@@ -21,8 +21,6 @@ const blankForm = () => ({ first: '', middle: '', last: '', phone: '', israel: '
 // Boxes typed with the in-app keyboard: read-only to the browser, so the Windows keyboard never opens.
 const KB = Object.fromEntries(['name', 'phone', 'digits'].map((k) => [k, raw(`data-kbd="${k}" readonly inputmode="none"`)]));
 
-const CANCEL_STEP = 5;   // "keep your receipt / how to cancel" stands out in red
-
 // See-through bubbles rising behind the welcome screen: [left %, size px, seconds to rise, delay s].
 const BUBBLES = [[6, 90, 15, 0], [14, 28, 10, 3], [22, 56, 13, 7], [31, 18, 9, 1], [38, 120, 19, 5], [47, 34, 11, 9],
   [55, 70, 16, 2], [63, 22, 8, 6], [71, 100, 18, 10], [79, 40, 12, 4], [86, 26, 9, 8], [93, 64, 14, 1], [10, 46, 12, 11],
@@ -30,6 +28,10 @@ const BUBBLES = [[6, 90, 15, 0], [14, 28, 10, 3], [22, 56, 13, 7], [31, 18, 9, 1
 const BUBBLES_HTML = raw(`<div class="kiosk-bubbles" aria-hidden="true">${BUBBLES.map(([x, s, d, w]) =>
   `<span style="left:${x}%;width:${s}px;height:${s}px;animation-duration:${d}s;animation-delay:-${w}s"></span>`).join('')}</div>`);
 
+const svg = (cls, body) => raw(`<svg class="kiosk-ic-line ${cls}" viewBox="0 0 24 24" aria-hidden="true">${body}</svg>`);
+const ICON_NOCALL = svg('', '<path d="M10.68 13.31a16 16 0 0 0 3.41 2.6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7 2 2 0 0 1 1.72 2v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.42 19.42 0 0 1-3.33-2.67m-2.67-3.34a19.79 19.79 0 0 1-3.07-8.63A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91"/><path d="M22 2 2 22"/>');
+const ICON_CLOCK = svg('', '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>');
+const ICON_ALERT = svg('', '<circle cx="12" cy="12" r="9"/><path d="M12 7.5v5.5M12 16.5h.01"/>');
 const ICON_ID = raw('<svg class="kiosk-ic sm" viewBox="0 0 48 48" aria-hidden="true"><rect x="6" y="11" width="36" height="26" rx="4"/><path d="M13 20h10M13 27h16M33 20h2"/></svg>');
 
 // Leaving the screen (5 taps on the logo) asks for the signed-in account's password, then closes the app.
@@ -92,14 +94,20 @@ export function render(container) {
     </div>`,
 
     info: () => html`${head('welcome')}<div class="kiosk-body"><section class="kiosk-card kiosk-info-page">
-      <h1>${t().infoTitle}</h1>
-      <p class="kiosk-sub">${t().infoIntro}</p>
-      <ol class="kiosk-how">${t().infoSteps.map((x, i) => html`<li class="${i === CANCEL_STEP ? 'important' : ''}"><span class="kiosk-how-no" aria-hidden="true">${i + 1}</span><span>${x}</span></li>`)}</ol>
-      <ul class="kiosk-times">${t().infoTimes.map((x) => html`<li>${x}</li>`)}</ul>
-      <p class="kiosk-nocall">${t().infoNoCall}</p>
-      <p class="kiosk-note"><strong>${t().infoNoteLabel}</strong> ${t().infoNote}<br>${t().infoThanks}</p>
-      <button type="button" class="btn btn-primary btn-lg btn-block kiosk-submit" data-go="form">${t().continue}</button>
-      <button type="button" class="kiosk-idlink" data-go="lookup">${ICON_ID}<span><strong>${t().haveId}</strong><small>${t().haveIdSub}</small></span></button>
+      <div class="kiosk-info-top"><h1>${t().infoTitle}</h1><p class="kiosk-sub">${t().infoIntro}</p></div>
+      <div class="kiosk-info-grid">
+        <ol class="kiosk-how">${t().infoSteps.map(([title, text], i) => html`<li><span class="kiosk-how-no" aria-hidden="true">${i + 1}</span><span><strong>${title}</strong><small>${text}</small></span></li>`)}</ol>
+        <div class="kiosk-info-side">
+          <div class="kiosk-nocall"><strong>${ICON_NOCALL}${t().infoNoCallTitle}</strong><p>${t().infoNoCall}</p><p class="kiosk-nocall-sub">${t().infoNoCallSub}</p></div>
+          <div class="kiosk-times"><strong>${ICON_CLOCK}${t().infoTimesTitle}</strong><ul>${t().infoTimes.map((x) => html`<li>${x}</li>`)}</ul></div>
+          <div class="kiosk-keep"><strong>${ICON_ALERT}${t().infoKeepTitle}</strong><p>${t().infoKeepQ}</p><p>${t().infoKeep}</p></div>
+        </div>
+      </div>
+      <div class="kiosk-info-actions">
+        <button type="button" class="btn btn-primary btn-lg btn-block kiosk-submit" data-go="form">${t().start} <span aria-hidden="true">${dir() === 'rtl' ? '←' : '→'}</span></button>
+        <button type="button" class="kiosk-idlink" data-go="lookup">${ICON_ID}<span><strong>${t().haveId}</strong><small>${t().haveIdSub}</small></span></button>
+      </div>
+      <p class="kiosk-note">${t().infoNoteLabel} ${t().infoNote} <strong>${t().infoThanks}</strong></p>
     </section></div>`,
 
     form: () => html`${head('info')}<div class="kiosk-body"><form class="kiosk-card" data-form="dropoff" novalidate autocomplete="off">

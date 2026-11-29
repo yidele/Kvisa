@@ -237,8 +237,8 @@ def run_all():
         # Yiddish: how it works, right-to-left
         tab.click('[data-lang=yi]'); tab.wait_for_selector('.kiosk-how')
         check('2 Yiddish "how it works" is right-to-left, with Continue and "I have an ID number"', tab.get_attribute('.kiosk', 'dir') == 'rtl'
-              and 'שלום!' in tab.inner_text('.kiosk') and 'איך האב אן ID נומער' in tab.inner_text('.kiosk') and len(tab.query_selector_all('.kiosk-how li')) == 7
-              and len(tab.query_selector_all('.kiosk-how li.important')) == 1 and 'דארפט איר נישט אנרופן' in tab.inner_text('.kiosk'))
+              and 'ברוכים הבאים!' in tab.inner_text('.kiosk') and 'איך האב אן ID נומער' in tab.inner_text('.kiosk') and len(tab.query_selector_all('.kiosk-how li')) == 5
+              and 'מען דארף נישט אנרופן' in tab.inner_text('.kiosk-nocall') and 'וויכטיג' in tab.inner_text('.kiosk-keep') and no_overflow())
         tab.screenshot(path=str(SHOTS / 'tablet-2-info-yi.png'))
         tab.click('.kiosk-back'); tab.wait_for_selector('.kiosk-welcome')
 
@@ -246,9 +246,10 @@ def run_all():
         tab.click('[data-lang=en]'); tab.wait_for_selector('.kiosk-how')
         it = tab.inner_text('.kiosk')
         check('no "Kvisa" text next to the logo on any page', 'Kvisa Test Org' not in tab.inner_text('.kiosk'))
-        check('2 English "how it works" mentions 6:30, 2 days, no need to call, lost or left items', 'Hi!' in it and '6:30' in it and '2 days' in it
-              and "don't need to call" in it.replace('\u2019', "'") and 'lost or left items' in it and tab.get_attribute('.kiosk', 'dir') == 'ltr', it)
+        check('2 English "how it works": 5 steps, no need to call, schedule, keep your receipt, lost or left items, fits the tablet', 'Welcome!' in it and '6:30' in it and '2 days' in it
+              and 'NO NEED TO CALL!' in it and 'Keep your receipt!' in it and 'lost or left items' in it and 'Start Laundry Drop-Off' in it and no_overflow() and tab.get_attribute('.kiosk', 'dir') == 'ltr', it)
         tab.screenshot(path=str(SHOTS / 'tablet-2-info-en.png'))
+        check('2 "how it works" fits the tablet screen without scrolling', not tab.evaluate('document.documentElement.scrollHeight > window.innerHeight + 2'), tab.evaluate('document.documentElement.scrollHeight'))
         tab.click('[data-go=form]'); tab.wait_for_selector('form[data-form=dropoff]')
         tab.click('.kiosk-submit'); tab.wait_for_selector('.kiosk-err')
         et = tab.inner_text('form')
