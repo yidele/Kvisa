@@ -578,7 +578,7 @@ body.kiosk-mode .modal-overlay { font-size: 18px; }
 .k-label[data-size="2.25x1.25"] { --s: .34; width: 2.25in; height: 1.25in; padding: .05in .08in; }
 .k-label[data-size="letter"] { --s: 1.9; width: 8.5in; height: 11in; padding: .75in; }
 .k-label.receipt { page: receipt; }
-.k-label.receipt[data-size="4x6"] { height: 9.5in; }
+.k-label.receipt[data-size="4x6"] { height: 13.2in; }
 .k-label.receipt[data-size="62mm"] { height: 147mm; }
 .k-top { border-bottom: calc(1.5pt * var(--s)) solid #000; padding-bottom: calc(5pt * var(--s)); }
 .k-logo { display: block; height: calc(34pt * var(--s)); margin: 0 auto calc(3pt * var(--s)); filter: grayscale(1) brightness(0); }
@@ -599,6 +599,20 @@ body.kiosk-mode .modal-overlay { font-size: 18px; }
 .k-nocall svg { width: calc(22pt * var(--s)); height: calc(22pt * var(--s)); fill: none; stroke: #000; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; margin: 0 auto; display: block; }
 .k-nocall .k-small { font-weight: 700; margin-top: calc(2pt * var(--s)); }
 .k-keep .k-keepq { font-size: calc(12.5pt * var(--s)); font-weight: 700; margin: calc(3pt * var(--s)) 0; }
+/* the receipt the person keeps: larger print than the bag labels, easy to read */
+.receipt.k-label[data-size="4x6"] { padding: .2in .16in; }
+.receipt .k-logo { height: calc(44pt * var(--s)); }
+.receipt .k-sub { font-size: calc(22pt * var(--s)); font-weight: 800; }
+.receipt .k-cap { font-size: calc(15pt * var(--s)); }
+.receipt .k-label-no { font-size: calc(84pt * var(--s)); }
+.receipt .k-rows { gap: calc(5pt * var(--s)); }
+.receipt .k-row { font-size: calc(18pt * var(--s)); }
+.receipt .k-big { font-size: calc(27pt * var(--s)); }
+.receipt .k-small { font-size: calc(16.5pt * var(--s)); }
+.receipt .k-strong { font-size: calc(21pt * var(--s)); }
+.receipt .k-phone { font-size: calc(27pt * var(--s)); }
+.receipt .k-keepq { font-size: calc(18pt * var(--s)); }
+.receipt .k-nocall svg { width: calc(30pt * var(--s)); height: calc(30pt * var(--s)); }
 @media print {
   body.kiosk-mode { background: #fff; }
   body.kiosk-mode > :not(#kiosk-print) { display: none !important; }

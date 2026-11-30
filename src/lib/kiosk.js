@@ -220,7 +220,7 @@ export const TEXT = {
 
 // Label sizes offered in Settings. css = the @page size of a bag label; receipt = the (longer) receipt.
 export const LABEL_SIZES = {
-  '4x6': { label: '4 × 6 in (shipping label printers: Rollo, Zebra, Munbyn…)', css: '4in 6in', receipt: '4in 9.5in' },
+  '4x6': { label: '4 × 6 in (shipping label printers: Rollo, Zebra, Munbyn…)', css: '4in 6in', receipt: '4in 13.2in' },
   '62mm': { label: '62 × 100 mm (Brother QL)', css: '62mm 100mm', receipt: '62mm 147mm' },
   '2.25x1.25': { label: '2.25 × 1.25 in (Dymo small)', css: '2.25in 1.25in', receipt: '2.25in 1.25in' },
   letter: { label: 'Full page (regular printer)', css: 'letter', receipt: 'letter' },
