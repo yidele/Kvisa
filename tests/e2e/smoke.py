@@ -326,6 +326,10 @@ def run_all():
         check('Print again reprints', tab.evaluate('window.__prints') == 2)
         tab.click('[data-go=welcome]'); tab.wait_for_selector('.kiosk-welcome')
         check('Finish returns to the welcome screen with nothing left over', tab.inner_text('#kiosk-print').strip() == '')
+        tab.click('[data-lang=en]'); tab.wait_for_selector('.kiosk-how')
+        tab.go_back(); tab.wait_for_timeout(500)
+        check('a back swipe (browser "back") stays on the same tablet screen', '/tablet/' in tab.url and tab.query_selector('.kiosk-how') is not None, tab.url)
+        tab.click('.kiosk-back'); tab.wait_for_selector('.kiosk-welcome')
 
         # I have an ID number → waiting → cancel
         tab.click('[data-lang=en]'); tab.click('[data-go=lookup]'); tab.wait_for_selector('form[data-form=lookup]')

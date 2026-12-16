@@ -56,6 +56,15 @@ async function start() {
   cleanup = mod.render(document.body);
 }
 
+// A swipe in from the left edge is the browser's "back", which would leave the app. Keep one extra history
+// entry on top of this page, so "back" only steps onto it and stays here. Browsers skip entries added without a
+// tap when going back, so the entry is put back on every tap.
+function keepHistoryGuard() {
+  if (!history.state || !history.state.kvisaGuard) history.pushState({ kvisaGuard: true }, '', location.href);
+}
+document.addEventListener('pointerdown', keepHistoryGuard, true);
+window.addEventListener('popstate', keepHistoryGuard);
+
 // New versions: every minute, compare the published version.txt with the one this page started with; when it
 // changed, reload, but only while nobody is using the tablet (welcome screen or sign-in screen).
 const UPDATE_CHECK_MS = window.KVISA_UPDATE_CHECK_MS || 60 * 1000;   // tests shorten it

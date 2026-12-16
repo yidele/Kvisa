@@ -8,8 +8,10 @@
 ::   1. Starts the browser full screen on the Kvisa tablet page whenever this
 ::      account signs in, in silent-printing mode: labels go straight to the
 ::      default printer, with no print window.
-::   2. Turns off swipes from the screen edges, and the browser's pop-ups
-::      (save password, translate, developer tools, page headers when printing).
+::   2. Turns off swipes from the screen edges and the browser's back/forward
+::      swipes, and the browser's pop-ups (save password, translate, developer
+::      tools, page headers when printing).
+::   3. Lets the browser open only the Kvisa tablet app (no Google, YouTube...).
 ::  To undo everything, run kvisa-tablet-undo.bat the same way.
 :: ===========================================================================
 net session >nul 2>&1
@@ -71,6 +73,18 @@ reg add "HKLM\SOFTWARE\Policies\Microsoft\Edge" /v HideFirstRunExperience /t REG
 
 :: No swipes from the screen edges (Start menu, task view, notifications)
 reg add "HKLM\SOFTWARE\Policies\Microsoft\Windows\EdgeUI" /v AllowEdgeSwipe /t REG_DWORD /d 0 /f >nul
+:: Edge kiosk mode: no swiping back / forward / refresh
+reg add "HKLM\SOFTWARE\Policies\Microsoft\Edge" /v KioskSwipeGesturesEnabled /t REG_DWORD /d 0 /f >nul
+
+:: The browser opens only the Kvisa tablet app and what it needs; every other website is blocked
+for %%K in ("HKLM\SOFTWARE\Policies\Google\Chrome" "HKLM\SOFTWARE\Policies\Microsoft\Edge") do (
+  reg delete "%%~K\URLBlocklist" /f >nul 2>&1
+  reg delete "%%~K\URLAllowlist" /f >nul 2>&1
+  reg add "%%~K\URLBlocklist" /v 1 /t REG_SZ /d "*" /f >nul
+  reg add "%%~K\URLAllowlist" /v 1 /t REG_SZ /d "yidele.github.io/Kvisa" /f >nul
+  reg add "%%~K\URLAllowlist" /v 2 /t REG_SZ /d "bianlispgajtcvgwhbqn.supabase.co" /f >nul
+  reg add "%%~K\URLAllowlist" /v 3 /t REG_SZ /d "cdn.jsdelivr.net" /f >nul
+)
 
 :: Keep the printer you choose as the default (Windows won't switch it)
 reg add "HKCU\Software\Microsoft\Windows NT\CurrentVersion\Windows" /v LegacyDefaultPrinterMode /t REG_DWORD /d 1 /f >nul
