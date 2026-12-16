@@ -385,7 +385,12 @@ body.modal-open { overflow: hidden; }
 .offer-card { border-left: 4px solid var(--wait); }
 
 /* walk-up tablet (kiosk): always light, in the logo's navy, whatever the device's color mode */
-body.kiosk-mode { overscroll-behavior: none; background: #f3f4fa; }
+/* The tablet page doesn't move: no bouncing past the edges (the page itself scrolls, so this goes on <html>),
+   no sideways dragging and no zoom. A screen taller than the tablet still scrolls up and down. */
+html:has(body.kiosk-mode) { overscroll-behavior: none; overflow-x: hidden; background: #f3f4fa; }
+html:has(.kiosk[data-screen="welcome"]) { background: #25265e; }
+body.kiosk-mode { overscroll-behavior: none; overflow-x: hidden; touch-action: pan-y; background: #f3f4fa; }
+.kiosk[data-screen="welcome"] { touch-action: none; }
 .kiosk {
   --brand: #25265e; --brand-2: #34368a;
   --bg: #f3f4fa; --surface: #ffffff; --surface-2: #f7f8fc; --border: #dfe1ec; --border-strong: #c4c7d8;

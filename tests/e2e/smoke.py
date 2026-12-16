@@ -401,6 +401,25 @@ def run_all():
         sm.click('[data-k=more]'); sm.click('[data-k=more]'); sm.click('[data-k=more]')
         sm.click('.kiosk-submit'); sm.wait_for_selector('.kiosk-labels'); ok.append(fits())
         check('tablet screens also fit a small screen', all(ok), ok)
+
+        # upright tablet: dragging the page with a finger doesn't move it (no bounce, no sideways)
+        tctx = browser.new_context(viewport={'width': 800, 'height': 1280}, has_touch=True)
+        tp = tctx.new_page()
+        tp.route('https://cdn.jsdelivr.net/**', lambda r: r.fulfill(status=200, content_type='application/javascript', body=FAKE))
+        tp.add_init_script("localStorage.setItem('fakeRole','kiosk'); localStorage.removeItem('fakeLoggedOut');")
+        tp.goto(f'{base}/tablet/'); tp.wait_for_selector('.kiosk-welcome')
+        cdp = tctx.new_cdp_session(tp)
+        def drag(dx, dy):
+            cdp.send('Input.synthesizeScrollGesture', {'x': 400, 'y': 640, 'xDistance': dx, 'yDistance': dy, 'gestureSourceType': 'touch', 'speed': 2000})
+            tp.wait_for_timeout(200)
+            return tp.evaluate('[window.scrollX, window.scrollY]')
+        moved = [drag(-300, 0), drag(300, 0), drag(0, -400), drag(0, 400)]
+        tp.click('[data-lang=en]'); tp.wait_for_selector('.kiosk-how')
+        moved += [drag(-300, 0), drag(300, 0)]
+        root = tp.evaluate("[getComputedStyle(document.documentElement).overscrollBehaviorY, getComputedStyle(document.documentElement).overflowX]")
+        check('on the upright tablet, dragging the page with a finger never moves it sideways or bounces it',
+              all(m == [0, 0] for m in moved) and root == ['none', 'hidden'], (moved, root))
+        tctx.close()
         sctx.close()
 
         # a new version reloads the tablet, but only when nobody is using it
